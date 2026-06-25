@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>전국 해수욕장 이용객 현황 대시보드</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #1f2933;
+      --muted: #687385;
+      --line: #d9dee7;
+      --blue: #1769aa;
+      --blue-soft: #e8f2fb;
+      --teal: #00897b;
+      --yellow: #f2b84b;
+      --red: #d84a4a;
+      --shadow: 0 10px 28px rgba(31, 41, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.45;
+    }
+
+    header {
+      background: #0f2438;
+      color: #fff;
+      padding: 28px 24px;
+      border-bottom: 4px solid var(--teal);
+    }
+
+    .header-inner,
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 42px);
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      color: #c9d6e2;
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .year-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    main {
+      padding: 22px 16px 40px;
+    }
+
+    section {
+      margin-top: 20px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 12px;
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .card,
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .card {
+      padding: 16px;
+      min-height: 108px;
+    }
+
+    .card span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .card strong {
+      display: block;
+      font-size: clamp(22px, 3vw, 31px);
+      letter-spacing: 0;
+    }
+
+    .card small {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(150px, 1fr) minmax(220px, 2fr) minmax(220px, 1.5fr) auto;
+      gap: 10px;
+      padding: 14px;
+      align-items: end;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    select,
+    input,
+    button {
+      height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      padding: 0 11px;
+    }
+
+    button {
+      cursor: pointer;
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+      font-weight: 700;
+    }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .chart-card {
+      padding: 16px;
+      min-height: 330px;
+    }
+
+    .chart-card.wide {
+      grid-column: 1 / -1;
+    }
+
+    .chart-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .chart-title h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .chart-title span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .bar-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 92px 1fr 92px;
+      gap: 10px;
+      align-items: center;
+      min-height: 27px;
+      font-size: 13px;
+    }
+
+    .bar-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      height: 14px;
+      background: #edf1f5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      min-width: 2px;
+      border-radius: 999px;
+      background: var(--blue);
+    }
+
+    .bar-fill.teal {
+      background: var(--teal);
+    }
+
+    .bar-fill.yellow {
+      background: var(--yellow);
+    }
+
+    .bar-value {
+      text-align: right;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .city-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .city-chip {
+      border: 1px solid #f1d59a;
+      background: #fff8e8;
+      padding: 11px;
+      border-radius: 8px;
+    }
+
+    .city-chip strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .city-chip span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      max-height: 560px;
+      border-top: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      background: #fff;
+    }
+
+    th,
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #eef3f8;
+      color: #263748;
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    td.num,
+    th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tr.highlight td {
+      background: #fff4d8;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .table-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .error {
+      padding: 18px;
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    @media (max-width: 980px) {
+      .cards {
+        grid-template-columns: repeat(2, minmax(150px, 1fr));
+      }
+
+      .filters,
+      .chart-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-card.wide {
+        grid-column: auto;
+      }
+    }
+
+    @media (max-width: 560px) {
+      header {
+        padding: 22px 16px;
+      }
+
+      main {
+        padding: 16px 10px 30px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .filters {
+        padding: 12px;
+      }
+
+      .bar-row {
+        grid-template-columns: 76px 1fr 76px;
+        gap: 7px;
+      }
+
+      .card,
+      .chart-card {
+        padding: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="topline">
+        <div>
+          <h1>전국 해수욕장 이용객 현황 대시보드</h1>
+          <p class="subtitle">전국 해수욕장 263개소의 지역별 이용객, 순위, 검색 결과를 한 화면에서 확인합니다.</p>
+        </div>
+        <div class="year-badge">데이터 기준 연도 2023년</div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="cards" id="summaryCards"></div>
+    </section>
+
+    <section class="panel">
+      <div class="filters">
+        <label>
+          시도 필터
+          <select id="provinceFilter">
+            <option value="">전체</option>
+          </select>
+        </label>
+        <label>
+          해수욕장명 검색
+          <input id="searchInput" type="search" placeholder="예: 해운대, 경포대, 대천" />
+        </label>
+        <label>
+          최소 이용객 수
+          <input id="minVisitorsInput" type="number" min="0" step="1000" placeholder="예: 100000" />
+        </label>
+        <button id="resetButton" type="button">초기화</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>시각화</h2>
+      </div>
+      <div class="chart-grid">
+        <article class="panel chart-card">
+          <div class="chart-title">
+            <h3>시도별 이용객 수</h3>
+            <span>합계 기준</span>
+          </div>
+          <div class="bar-list" id="provinceVisitorsChart"></div>
+        </article>
+        <article class="panel chart-card">
+          <div class="chart-title">
+            <h3>시도별 해수욕장 수</h3>
+            <span>행 수 기준</span>
+          </div>
+          <div class="bar-list" id="provinceBeachCountChart"></div>
+        </article>
+        <article class="panel chart-card">
+          <div class="chart-title">
+            <h3>상위 10개 해수욕장</h3>
+            <span>이용객 순위</span>
+          </div>
+          <div class="bar-list" id="topBeachChart"></div>
+        </article>
+        <article class="panel chart-card">
+          <div class="chart-title">
+            <h3>100만 명 이상 시군구</h3>
+            <span>시군구 합계 기준</span>
+          </div>
+          <div class="city-grid" id="millionCityList"></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-title" style="padding: 16px 16px 0;">
+        <h2>전국 해수욕장 데이터 표</h2>
+        <span class="tag">100만 명 이상 시군구 강조</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="sido">시도</th>
+              <th data-sort="sigungu">시군구</th>
+              <th data-sort="beach">해수욕장명</th>
+              <th class="num" data-sort="visitors">2023년 이용객 수</th>
+              <th class="num" data-sort="cityTotal">시군구 합계</th>
+            </tr>
+          </thead>
+          <tbody id="dataTableBody"></tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span id="rowCount"></span>
+        <span>표 머리글을 누르면 정렬됩니다.</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const embeddedCsv = " 시도 , 시군구 , 해수욕장명 ,2023년\n강원도,강릉시,강문,40147\n강원도,강릉시,경포대,1435604\n강원도,강릉시,금진,12903\n 강원도 , 강릉시 , 등명 ,12780\n강원도,강릉시,사근진,20116\n강원도,강릉시,사천,14205\n강원도,강릉시,사천진,20615\n강원도,강릉시,송정,39730\n강원도,강릉시,순긋,14884\n강원도,강릉시,안목,77645\n 강원도 , 강릉시 , 안인 ,7074\n강원도,강릉시,연곡,7732\n강원도,강릉시,영진,12191\n강원도,강릉시,옥계,8681\n강원도,강릉시,정동진,49588\n강원도,강릉시,주문진해변,181918\n강원도,강릉시,하평,9880\n 강원도 , 고성군 , 가진 ,9160\n 강원도 , 고성군 , 거진11리 ,21020\n 강원도 , 고성군 , 거진1리 ,6480\n 강원도 , 고성군 , 공현진1리 ,16535\n 강원도 , 고성군 , 공현진2리 ,15910\n 강원도 , 고성군 , 교암 ,9490\n 강원도 , 고성군 , 대진1리 ,6775\n 강원도 , 고성군 , 대진5리 ,6540\n 강원도 , 고성군 , 마차진 ,30845\n 강원도 , 고성군 , 명파 ,11310\n 강원도 , 고성군 , 문암2리 ,9640\n 강원도 , 고성군 , 문암1리 ,76410\n 강원도 , 고성군 , 반암 ,9235\n 강원도 , 고성군 , 백도 ,97740\n 강원도 , 고성군 , 봉수대 ,104115\n 강원도 , 고성군 , 봉포 ,102970\n 강원도 , 고성군 , 삼포 ,217105\n 강원도 , 고성군 , 삼포2리 ,41990\n 강원도 , 고성군 , 송지호 ,262040\n 강원도 , 고성군 , 송지호오토캠핑장 ,10780\n 강원도 , 고성군 , 아야진 ,363615\n 강원도 , 고성군 , 자작도캠핑장 ,12265\n 강원도 , 고성군 , 천진 ,79866\n 강원도 , 고성군 , 청간 ,13760\n 강원도 , 고성군 , 초도 ,5750\n 강원도 , 고성군 , 켄싱턴리조트 ,15525\n 강원도 , 고성군 , 화진포(현내),53115\n 강원도 , 고성군 , 화진포(거진),77510\n 강원도 , 고성군 , 화진포 콘도 ,7770\n강원도,동해시,노봉,7575\n 강원도 , 동해시 , 대진 ,16130\n강원도,동해시,망상,412773\n강원도,동해시,망상리조트,34480\n강원도,동해시,어달,29170\n강원도,동해시,추암,202474\n강원도,삼척시,덕산,12910\n강원도,삼척시,맹방,207462\n 강원도 , 삼척시 , 부남 ,8347\n강원도,삼척시,삼척,420471\n강원도,삼척시,용화,21515\n강원도,삼척시,원평,5870\n강원도,삼척시,작은후진,7668\n 강원도 , 삼척시 , 장호 ,10450\n강원도,삼척시,하맹방,10120\n강원도,속초시,등대,46248\n강원도,속초시,속초,657963\n강원도,속초시,외옹치,28693\n강원도,양양군,갯마을,23823\n강원도,양양군,광진,5217\n강원도,양양군,기사문,22603\n강원도,양양군,낙산,313180\n강원도,양양군,남애1,11732\n강원도,양양군,남애3,106763\n강원도,양양군,동산,6518\n강원도,양양군,동산포,7392\n강원도,양양군,동호,32158\n강원도,양양군,물치,10276\n강원도,양양군,북분,18909\n강원도,양양군,설악,21720\n강원도,양양군,송전,18310\n강원도,양양군,원포,5010\n강원도,양양군,인구,18803\n강원도,양양군,잔교,4439\n강원도,양양군,정암,7548\n강원도,양양군,죽도,23481\n강원도,양양군,중광정,12570\n 강원도 , 양양군 , 지  경 ,63899\n강원도,양양군,하조대,33209\n경상남도,거제시,구영,3617\n경상남도,거제시,구조라,37719\n경상남도,거제시,농소,19816\n경상남도,거제시,덕원,6649\n경상남도,거제시,덕포,12511\n경상남도,거제시,망치,14087\n경상남도,거제시,명사,19718\n경상남도,거제시,물안,7856\n경상남도,거제시,사곡,12546\n경상남도,거제시,여차,11854\n경상남도,거제시,옥계,7609\n경상남도,거제시,와현모래숲,61638\n경상남도,거제시,학동흑진주몽돌,112704\n경상남도,거제시,함목,3279\n경상남도,거제시,황포,8006\n경상남도,거제시,흥남,16763\n경상남도,남해군,두곡월포,8950\n경상남도,남해군,사촌,15451\n경상남도,남해군,상주은모래비치,60706\n경상남도,남해군,설리,7404\n경상남도,남해군,송정솔바람해변,23849\n경상남도,사천시,남일대,24518\n경상남도,창원시,광암,66350\n경상남도,통영시,비진도,18683\n경상남도,통영시,사량도 대항,4389\n경상남도,통영시,수륙,13759\n경상북도,경주시,오류고아라해변,26555\n경상북도,경주시,나정고운모래해변,44417\n경상북도,경주시,봉길대왕암해변,16920\n경상북도,경주시,관성솔밭해변,22097\n경상북도,영덕군,경정,7697\n경상북도,영덕군,고래불,84206\n경상북도,영덕군,남호,8681\n경상북도,영덕군,대진,15686\n경상북도,영덕군,오보,3535\n경상북도,영덕군,장사,77506\n경상북도,영덕군,하저,10994\n경상북도,울진군,구산,29335\n경상북도,울진군,나곡,4535\n경상북도,울진군,망양정,4594\n경상북도,울진군,봉평,8703\n경상북도,울진군,후정,8799\n경상북도,울진군,후포,24290\n경상북도,포항시,구룡포,27900\n경상북도,포항시,도구,23280\n경상북도,포항시,영일대,40400\n경상북도,포항시,월포,135557\n경상북도,포항시,칠포,29463\n경상북도,포항시,화진,28655\n부산시,기장군,일광,45000\n부산시,기장군,임랑,29400\n부산시,사하구,다대포,1160400\n부산시,서구,송도,2140600\n부산시,수영구,광안리,4317900\n부산시,해운대구,송정,2044000\n부산시,해운대구,해운대,8218718\n울산시,동구,일산해수욕장,289160\n울산시,울주군,진하,1068665\n인천시,옹진군,떼뿌루,1516\n인천시,옹진군,서포리,1568\n인천시,옹진군,수기,6437\n인천시,옹진군,십리포,67565\n인천시,옹진군,옹암,1730\n인천시,옹진군,이일레,654\n인천시,옹진군,장경리,33553\n인천시,옹진군,장골,694\n인천시,중구,왕산,292800\n인천시,중구,을왕리,376130\n인천시,중구,하나개,171600\n전라남도,고흥군,금장,1498\n전라남도,고흥군,나로우주,2094\n전라남도,고흥군,남열해돋이,14155\n전라남도,고흥군,대전,2235\n전라남도,고흥군,덕흥,833\n전라남도,고흥군,발포,6047\n전라남도,고흥군,연소,1828\n전라남도,고흥군,염포,978\n전라남도,고흥군,용동,1278\n전라남도,고흥군,익금,5668\n전라남도,고흥군,풍류,2158\n전라남도,목포시,외달도,937\n전라남도,무안군,톱머리,3355\n전라남도,무안군,홀통,2106\n전라남도,무안군,낙지공원,527\n전라남도,보성군,율포솔밭,38010\n전라남도,신안군,대광,5174\n전라남도,신안군,돈목,395\n전라남도,신안군,배낭기미,958\n전라남도,신안군,백길,3535\n전라남도,신안군,분계,2590\n전라남도,신안군,설레미,5015\n전라남도,신안군,시목,1312\n전라남도,신안군,신도,152\n전라남도,신안군,우전,5568\n전라남도,신안군,원평,1929\n전라남도,신안군,짱뚱어,6515\n전라남도,신안군,하트,1896\n전라남도,신안군,황성금리,611\n전라남도,여수시,낭도,4941\n전라남도,여수시,만성리,38860\n전라남도,여수시,모사금,10911\n전라남도,여수시,무슬목,14006\n전라남도,여수시,방죽포,14748\n전라남도,여수시,안도,3110\n전라남도,여수시,웅천,52629\n전라남도,여수시,유림(거문도),536\n전라남도,여수시,장등,5147\n전라남도,영광군,가마미,26140\n전라남도,영광군,송이도,629\n전라남도,완도군,금일 명사십리,2010\n전라남도,완도군,보길 예송,2649\n전라남도,완도군,보길 중리,1787\n전라남도,완도군,보길 통리,726\n전라남도,완도군,생일 금곡,2656\n전라남도,완도군,신지 동고,1727\n전라남도,완도군,신지 명사십리,227924\n전라남도,완도군,약산 가사,2781\n전라남도,완도군,청산 신흥,4201\n전라남도,완도군,청산 지리,3172\n전라남도,장흥군,수문,6879\n전라남도,진도군,가계,4428\n전라남도,진도군,관매도,485\n전라남도,진도군,금갑,1334\n전라남도,진도군,신전,559\n전라남도,함평군,돌머리,16423\n전라남도,해남군,송호해수욕장,11107\n전라북도,고창군,구시포,22171\n전라북도,고창군,동호,11023\n전라북도,군산시,선유도,52158\n전라북도,부안군,격포,35026\n전라북도,부안군,고사포,22320\n전라북도,부안군,모항,24721\n전라북도,부안군,변산,98908\n전라북도,부안군,위도,6107\n 제주특별자치도 ,제주시,곽지,77260\n 제주특별자치도 ,제주시,금능,125350\n 제주특별자치도 ,제주시,김녕,57275\n 제주특별자치도 ,제주시,삼양,54114\n 제주특별자치도 ,제주시,이호테우,114800\n 제주특별자치도 ,제주시,함덕,231937\n 제주특별자치도 ,제주시,협재,136343\n 제주특별자치도 ,제주시,월정,89751\n 제주특별자치도 , 서귀포시 , 신양섭지 ,10220\n 제주특별자치도 , 서귀포시 , 중문색달 ,66489\n 제주특별자치도 , 서귀포시 , 표선 ,31860\n 제주특별자치도 , 서귀포시 , 화순금모래 ,34840\n충청남도,당진시,왜목마을,80096\n충청남도,당진시 ,난지섬,4338\n충청남도,보령시,대천,5744241\n충청남도,보령시,무창포,343117\n충청남도,서천군,춘장대,194450\n충청남도,태안군,갈음이,6400\n충청남도,태안군,구례포,6845\n충청남도,태안군,구름포,3100\n충청남도,태안군,기지포,7470\n충청남도,태안군,꽃지,395070\n충청남도,태안군,꾸지나무골,5165\n충청남도,태안군,달산포,7175\n충청남도,태안군,마검포,7750\n충청남도,태안군,만리포,578280\n충청남도,태안군,몽산포,319570\n충청남도,태안군,바람아래,4440\n충청남도,태안군,밧개,5070\n 충청남도 , 태안군 , 방주골(백리포) ,2180\n충청남도,태안군,방포,13590\n충청남도,태안군,백사장,6900\n충청남도,태안군,삼봉,45550\n충청남도,태안군,샛별,7620\n충청남도,태안군,신두리,35310\n충청남도,태안군,안면,6970\n충청남도,태안군,어은돌,16795\n충청남도,태안군,연포,31190\n충청남도,태안군,의항,3580\n충청남도,태안군,장삼포,4385\n충청남도,태안군,천리포,15610\n충청남도,태안군,청포대,19235\n충청남도,태안군,파도리,9635\n충청남도,태안군,학암포,36605\n";
+    let rows = [];
+    let sortState = { key: "visitors", direction: "desc" };
+
+    const formatNumber = new Intl.NumberFormat("ko-KR");
+    const compactNumber = new Intl.NumberFormat("ko-KR", { notation: "compact", maximumFractionDigits: 1 });
+
+    const byId = (id) => document.getElementById(id);
+    const sum = (items, key) => items.reduce((total, item) => total + Number(item[key] || 0), 0);
+
+    function parseCsv(text) {
+      const lines = text.trim().split(/\r?\n/);
+      const headers = lines.shift().split(",").map((value) => value.trim());
+      return lines
+        .filter(Boolean)
+        .map((line) => {
+          const values = line.split(",").map((value) => value.trim());
+          return {
+            sido: values[0],
+            sigungu: values[1],
+            beach: values[2],
+            visitors: Number(values[3]),
+            original: Object.fromEntries(headers.map((header, index) => [header, values[index]]))
+          };
+        });
+    }
+
+    function groupBy(items, key) {
+      return items.reduce((acc, item) => {
+        const groupKey = typeof key === "function" ? key(item) : item[key];
+        acc[groupKey] = acc[groupKey] || [];
+        acc[groupKey].push(item);
+        return acc;
+      }, {});
+    }
+
+    function getProvinceStats() {
+      return Object.entries(groupBy(rows, "sido"))
+        .map(([sido, items]) => ({
+          sido,
+          beachCount: items.length,
+          visitors: sum(items, "visitors")
+        }))
+        .sort((a, b) => b.visitors - a.visitors);
+    }
+
+    function getCityStats() {
+      return Object.entries(groupBy(rows, (row) => `${row.sido} ${row.sigungu}`))
+        .map(([name, items]) => ({
+          name,
+          beachCount: items.length,
+          visitors: sum(items, "visitors")
+        }))
+        .sort((a, b) => b.visitors - a.visitors);
+    }
+
+    function attachCityTotals() {
+      const cityTotals = Object.fromEntries(getCityStats().map((city) => [city.name, city.visitors]));
+      rows = rows.map((row) => ({
+        ...row,
+        cityTotal: cityTotals[`${row.sido} ${row.sigungu}`]
+      }));
+    }
+
+    function renderSummary() {
+      const provinceStats = getProvinceStats();
+      const totalVisitors = sum(rows, "visitors");
+      const topBeach = [...rows].sort((a, b) => b.visitors - a.visitors)[0];
+      const millionCities = getCityStats().filter((city) => city.visitors >= 1000000);
+      const cards = [
+        ["전국 해수욕장 수", `${formatNumber.format(rows.length)}개`, "전체 행 수"],
+        ["총 이용객 수", `${formatNumber.format(totalVisitors)}명`, "2023년 합계"],
+        ["시도 수", `${formatNumber.format(provinceStats.length)}개`, "광역 지역 기준"],
+        ["최다 이용객 해수욕장", topBeach.beach, `${topBeach.sido} ${formatNumber.format(topBeach.visitors)}명`],
+        ["100만 명 이상 시군구", `${formatNumber.format(millionCities.length)}개`, "시군구 합계 기준"]
+      ];
+
+      byId("summaryCards").innerHTML = cards
+        .map(([label, value, hint]) => `
+          <article class="card">
+            <span>${label}</span>
+            <strong>${value}</strong>
+            <small>${hint}</small>
+          </article>
+        `)
+        .join("");
+    }
+
+    function renderFilters() {
+      const select = byId("provinceFilter");
+      const provinces = [...new Set(rows.map((row) => row.sido))].sort((a, b) => a.localeCompare(b, "ko"));
+      select.innerHTML = `<option value="">전체</option>` + provinces.map((sido) => `<option value="${sido}">${sido}</option>`).join("");
+    }
+
+    function renderBarChart(targetId, data, options = {}) {
+      const max = Math.max(...data.map((item) => item.value), 1);
+      byId(targetId).innerHTML = data
+        .map((item) => {
+          const width = Math.max((item.value / max) * 100, 1.5);
+          return `
+            <div class="bar-row" title="${item.label}: ${formatNumber.format(item.value)}${options.unit || ""}">
+              <div class="bar-label">${item.label}</div>
+              <div class="bar-track">
+                <div class="bar-fill ${options.color || ""}" style="width:${width}%"></div>
+              </div>
+              <div class="bar-value">${options.compact ? compactNumber.format(item.value) : formatNumber.format(item.value)}${options.unit || ""}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderCharts() {
+      const provinceStats = getProvinceStats();
+      renderBarChart(
+        "provinceVisitorsChart",
+        provinceStats.map((item) => ({ label: item.sido, value: item.visitors })),
+        { unit: "명", compact: true }
+      );
+
+      renderBarChart(
+        "provinceBeachCountChart",
+        [...provinceStats].sort((a, b) => b.beachCount - a.beachCount).map((item) => ({ label: item.sido, value: item.beachCount })),
+        { unit: "개", color: "teal" }
+      );
+
+      renderBarChart(
+        "topBeachChart",
+        [...rows].sort((a, b) => b.visitors - a.visitors).slice(0, 10).map((item) => ({
+          label: item.beach,
+          value: item.visitors
+        })),
+        { unit: "명", compact: true, color: "yellow" }
+      );
+
+      const millionCities = getCityStats().filter((city) => city.visitors >= 1000000);
+      byId("millionCityList").innerHTML = millionCities
+        .map((city, index) => `
+          <div class="city-chip">
+            <strong>${index + 1}. ${city.name}</strong>
+            <span>${formatNumber.format(city.visitors)}명 · 해수욕장 ${formatNumber.format(city.beachCount)}개</span>
+          </div>
+        `)
+        .join("");
+    }
+
+    function getFilteredRows() {
+      const province = byId("provinceFilter").value;
+      const keyword = byId("searchInput").value.trim().toLowerCase();
+      const minVisitors = Number(byId("minVisitorsInput").value || 0);
+
+      return rows.filter((row) => {
+        const provinceOk = !province || row.sido === province;
+        const keywordOk = !keyword || row.beach.toLowerCase().includes(keyword);
+        const visitorOk = row.visitors >= minVisitors;
+        return provinceOk && keywordOk && visitorOk;
+      });
+    }
+
+    function sortRows(items) {
+      const { key, direction } = sortState;
+      const factor = direction === "asc" ? 1 : -1;
+      return [...items].sort((a, b) => {
+        const av = a[key];
+        const bv = b[key];
+        if (typeof av === "number" && typeof bv === "number") return (av - bv) * factor;
+        return String(av).localeCompare(String(bv), "ko") * factor;
+      });
+    }
+
+    function renderTable() {
+      const filtered = sortRows(getFilteredRows());
+      byId("rowCount").textContent = `표시 중: ${formatNumber.format(filtered.length)}개 / 전체 ${formatNumber.format(rows.length)}개`;
+      byId("dataTableBody").innerHTML = filtered
+        .map((row) => `
+          <tr class="${row.cityTotal >= 1000000 ? "highlight" : ""}">
+            <td>${row.sido}</td>
+            <td>${row.sigungu}</td>
+            <td>${row.beach}</td>
+            <td class="num">${formatNumber.format(row.visitors)}명</td>
+            <td class="num">${formatNumber.format(row.cityTotal)}명</td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    function bindEvents() {
+      ["provinceFilter", "searchInput", "minVisitorsInput"].forEach((id) => {
+        byId(id).addEventListener("input", renderTable);
+      });
+
+      byId("resetButton").addEventListener("click", () => {
+        byId("provinceFilter").value = "";
+        byId("searchInput").value = "";
+        byId("minVisitorsInput").value = "";
+        sortState = { key: "visitors", direction: "desc" };
+        renderTable();
+      });
+
+      document.querySelectorAll("th[data-sort]").forEach((header) => {
+        header.addEventListener("click", () => {
+          const key = header.dataset.sort;
+          sortState = {
+            key,
+            direction: sortState.key === key && sortState.direction === "desc" ? "asc" : "desc"
+          };
+          renderTable();
+        });
+      });
+    }
+
+    async function init() {
+      try {
+        rows = parseCsv(embeddedCsv);
+        attachCityTotals();
+        renderSummary();
+        renderFilters();
+        renderCharts();
+        renderTable();
+        bindEvents();
+      } catch (error) {
+        document.querySelector("main").innerHTML = `<div class="panel error">${error.message}</div>`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
